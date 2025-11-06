@@ -1,0 +1,58 @@
+-- database.sql
+-- Create database and tables for BFP Management System
+
+CREATE DATABASE IF NOT EXISTS bfp_management;
+USE bfp_management;
+
+-- Users table
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    role ENUM('admin', 'officer', 'staff') DEFAULT 'staff',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Fire incidents table
+CREATE TABLE incidents (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    incident_number VARCHAR(50) UNIQUE NOT NULL,
+    location TEXT NOT NULL,
+    incident_type VARCHAR(100) NOT NULL,
+    severity ENUM('minor', 'moderate', 'major', 'critical') NOT NULL,
+    date_occurred DATETIME NOT NULL,
+    description TEXT,
+    status ENUM('reported', 'responding', 'resolved', 'closed') DEFAULT 'reported',
+    reported_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (reported_by) REFERENCES users(id)
+);
+
+-- Fire stations table
+CREATE TABLE stations (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    station_name VARCHAR(100) NOT NULL,
+    address TEXT NOT NULL,
+    contact_number VARCHAR(20),
+    personnel_count INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Equipment table
+CREATE TABLE equipment (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    equipment_name VARCHAR(100) NOT NULL,
+    equipment_type VARCHAR(50) NOT NULL,
+    station_id INT,
+    status ENUM('available', 'in_use', 'maintenance', 'retired') DEFAULT 'available',
+    purchase_date DATE,
+    last_maintenance DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (station_id) REFERENCES stations(id)
+);
+
+-- Insert default admin user (password: admin123)
+INSERT INTO users (username, password, full_name, email, role) 
+VALUES ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'System Administrator', 'admin@bfp.gov.ph', 'admin');
